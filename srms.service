@@ -1,0 +1,27 @@
+# /etc/systemd/system/srms.service
+# Enable:  sudo systemctl enable srms
+# Start:   sudo systemctl start srms
+# Status:  sudo systemctl status srms
+# Logs:    sudo journalctl -u srms -f
+
+[Unit]
+Description=SRMS Flask App (Gunicorn)
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/srms/backend
+EnvironmentFile=/home/ubuntu/srms/backend/.env
+ExecStart=/home/ubuntu/srms/venv/bin/gunicorn \
+    --workers 3 \
+    --bind 127.0.0.1:5000 \
+    --timeout 120 \
+    --access-logfile /var/log/srms/access.log \
+    --error-logfile /var/log/srms/error.log \
+    app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
